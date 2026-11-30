@@ -17,19 +17,23 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
+  html{background:#061a13}
   body{
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);
+    display:flex;justify-content:center;padding:calc(64px + env(safe-area-inset-top)) 16px 56px;overflow-x:hidden;
+  }
+  /* Fundo numa camada fixa própria: rolar não obriga o navegador a redesenhar o degradê
+     (background-attachment: fixed travava a rolagem no celular). */
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     background:
       radial-gradient(ellipse at 50% -10%,rgba(227,181,82,.22),transparent 55%),
       radial-gradient(circle at 15% 30%,#17573e 0,transparent 45%),
-      linear-gradient(180deg,#0f3a2b 0%,var(--pinho) 55%,#061a13 100%) fixed;
-    display:flex;justify-content:center;padding:calc(64px + env(safe-area-inset-top)) 16px 56px;overflow-x:hidden;
-  }
+      linear-gradient(180deg,#0f3a2b 0%,var(--pinho) 55%,#061a13 100%)}
 
-  /* neve caindo */
-  .neve{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-  .floco{position:absolute;top:-24px;color:#fff;opacity:.85;user-select:none;
-    animation:cair linear infinite;text-shadow:0 0 6px rgba(255,255,255,.6)}
+  /* neve caindo: só transform (feito pela GPU), sem sombra */
+  .neve{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;contain:strict}
+  .floco{position:absolute;top:-24px;color:#fff;user-select:none;
+    animation:cair linear infinite;will-change:transform}
   @keyframes cair{
     0%{transform:translate3d(0,-5vh,0) rotate(0)}
     50%{transform:translate3d(18px,50vh,0) rotate(180deg)}
@@ -41,15 +45,17 @@
     display:flex;justify-content:space-around;padding:0 6px}
   .varal::before{content:"";position:absolute;left:-10%;right:-10%;top:-30px;height:52px;
     border-bottom:2px solid #1d2b22;border-radius:0 0 50% 50%/0 0 100% 100%}
-  .lampada{position:relative;width:12px;height:19px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
-    margin-top:14px;animation:piscar 1.8s ease-in-out infinite}
+  .lampada{position:relative;width:12px;height:19px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;margin-top:14px}
   .lampada::before{content:"";position:absolute;top:-5px;left:3px;width:6px;height:6px;border-radius:2px;background:#30372f}
+  /* O brilho é desenhado uma vez só; a animação mexe apenas na opacidade (barato). */
+  .lampada::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 12px 3px var(--brilho);
+    animation:piscar 1.8s ease-in-out infinite;animation-delay:var(--atraso,0s);will-change:opacity}
   .lampada:nth-child(4n+1){background:#ff4d5e;--brilho:#ff4d5e}
-  .lampada:nth-child(4n+2){background:#ffd34d;--brilho:#ffd34d;animation-delay:.45s}
-  .lampada:nth-child(4n+3){background:#4dd88a;--brilho:#4dd88a;animation-delay:.9s}
-  .lampada:nth-child(4n){background:#5cb8ff;--brilho:#5cb8ff;animation-delay:1.35s}
+  .lampada:nth-child(4n+2){background:#ffd34d;--brilho:#ffd34d;--atraso:.45s}
+  .lampada:nth-child(4n+3){background:#4dd88a;--brilho:#4dd88a;--atraso:.9s}
+  .lampada:nth-child(4n){background:#5cb8ff;--brilho:#5cb8ff;--atraso:1.35s}
   .lampada:nth-child(odd){margin-top:20px}
-  @keyframes piscar{0%,100%{box-shadow:0 0 12px 3px var(--brilho);opacity:1}50%{box-shadow:0 0 2px 0 var(--brilho);opacity:.55}}
+  @keyframes piscar{50%{opacity:.15}}
 
   main{width:100%;max-width:440px;position:relative;z-index:1}
 
@@ -203,7 +209,7 @@
   if (!reduzir) {
     const neve = document.getElementById("neve");
     const simbolos = ["❄", "❅", "❆", "•"];
-    for (let i = 0; i < 38; i++) {
+    for (let i = 0; i < 24; i++) {
       const f = document.createElement("span");
       f.className = "floco";
       f.textContent = simbolos[i % simbolos.length];
