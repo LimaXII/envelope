@@ -270,7 +270,9 @@
         const acoes = el("div", "acoes");
         const a = el("a", null, "Ver presente ↗");
         a.href = url.href; a.target = "_blank"; a.rel = "noopener noreferrer";
-        acoes.append(a, el("span", "loja", url.hostname.replace(/^www\./, "")));
+        const encurtadores = { "meli.la": "mercadolivre.com.br", "amzn.to": "amazon.com.br", "a.co": "amazon.com.br" };
+        const host = url.hostname.replace(/^www\./, "");
+        acoes.append(a, el("span", "loja", encurtadores[host] || host));
         li.appendChild(acoes);
       }
       ul.appendChild(li);
